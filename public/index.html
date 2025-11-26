@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe24 서비스 설문조사</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .question {
+            margin-bottom: 25px;
+        }
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .rating {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .rating label {
+            flex: 1;
+            min-width: 50px;
+            text-align: center;
+        }
+        .rating input[type="radio"] { display: none; }
+        .rating span {
+            display: block;
+            padding: 12px 8px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        .rating input:checked + span {
+            background: #667eea;
+            color: white;
+        }
+        .rating span:hover { background: #ddd; }
+        .rating input:checked + span:hover { background: #5a6fd6; }
+        .recommend-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .recommend-options label {
+            flex: 1;
+            min-width: 100px;
+        }
+        .recommend-options span {
+            display: block;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .recommend-options input:checked + span {
+            background: #667eea;
+            color: white;
+        }
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1em;
+            resize: vertical;
+            min-height: 100px;
+        }
+        textarea:focus { border-color: #667eea; outline: none; }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .btn:hover { transform: scale(1.02); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+        .tab:first-child { border-radius: 8px 0 0 8px; }
+        .tab:last-child { border-radius: 0 8px 8px 0; }
+        .tab.active { background: white; color: #667eea; }
+        .hidden { display: none; }
+        .result-item {
+            margin-bottom: 20px;
+        }
+        .result-item h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .bar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .bar-label {
+            width: 80px;
+            font-size: 0.9em;
+        }
+        .bar-bg {
+            flex: 1;
+            height: 24px;
+            background: #eee;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 12px;
+            transition: width 0.5s;
+        }
+        .bar-value {
+            width: 50px;
+            text-align: right;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .total {
+            text-align: center;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .comments-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .comment-item {
+            padding: 15px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .comment-date {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+        }
+        .success-msg {
+            background: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>카페24 서비스, 과연 쓸만한가?</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('survey')">설문하기</button>
+            <button class="tab" onclick="showTab('results')">결과보기</button>
+        </div>
+
+        <!-- 설문 탭 -->
+        <div id="survey-tab">
+            <div id="success-message" class="success-msg hidden">설문이 제출되었습니다. 감사합니다!</div>
+            <form id="survey-form" class="card">
+                <div class="question">
+                    <h3>1. 카페24 서비스 전반적인 만족도는?</h3>
+                    <div class="rating">
+                        <label><input type="radio" name="overall" value="1"><span>1점<br>매우불만</span></label>
+                        <label><input type="radio" name="overall" value="2"><span>2점<br>불만</span></label>
+                        <label><input type="radio" name="overall" value="3"><span>3점<br>보통</span></label>
+                        <label><input type="radio" name="overall" value="4"><span>4점<br>만족</span></label>
+                        <label><input type="radio" name="overall" value="5"><span>5점<br>매우만족</span></label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>2. 사용하기 쉬웠나요?</h3>
+                    <div class="rating">
+                        <label><input type="radio" name="easyToUse" value="1"><span>1점<br>어려움</span></label>
+                        <label><input type="radio" name="easyToUse" value="2"><span>2점</span></label>
+                        <label><input type="radio" name="easyToUse" value="3"><span>3점<br>보통</span></label>
+                        <label><input type="radio" name="easyToUse" value="4"><span>4점</span></label>
+                        <label><input type="radio" name="easyToUse" value="5"><span>5점<br>쉬움</span></label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>3. 가격 대비 가치는?</h3>
+                    <div class="rating">
+                        <label><input type="radio" name="pricing" value="1"><span>1점<br>비쌈</span></label>
+                        <label><input type="radio" name="pricing" value="2"><span>2점</span></label>
+                        <label><input type="radio" name="pricing" value="3"><span>3점<br>적당</span></label>
+                        <label><input type="radio" name="pricing" value="4"><span>4점</span></label>
+                        <label><input type="radio" name="pricing" value="5"><span>5점<br>저렴</span></label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>4. 고객 지원 만족도는?</h3>
+                    <div class="rating">
+                        <label><input type="radio" name="support" value="1"><span>1점<br>불만</span></label>
+                        <label><input type="radio" name="support" value="2"><span>2점</span></label>
+                        <label><input type="radio" name="support" value="3"><span>3점<br>보통</span></label>
+                        <label><input type="radio" name="support" value="4"><span>4점</span></label>
+                        <label><input type="radio" name="support" value="5"><span>5점<br>만족</span></label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>5. 다른 사람에게 추천하시겠습니까?</h3>
+                    <div class="recommend-options">
+                        <label><input type="radio" name="recommend" value="yes"><span>예, 추천합니다</span></label>
+                        <label><input type="radio" name="recommend" value="maybe"><span>글쎄요</span></label>
+                        <label><input type="radio" name="recommend" value="no"><span>아니요</span></label>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <h3>6. 추가 의견이 있으시면 작성해주세요</h3>
+                    <textarea name="comment" placeholder="자유롭게 의견을 작성해주세요..."></textarea>
+                </div>
+
+                <button type="submit" class="btn">설문 제출하기</button>
+            </form>
+        </div>
+
+        <!-- 결과 탭 -->
+        <div id="results-tab" class="hidden">
+            <div class="card">
+                <div class="total">총 <span id="total-count">0</span>명 참여</div>
+
+                <div class="result-item">
+                    <h4>전반적인 만족도</h4>
+                    <div id="overall-bars"></div>
+                </div>
+
+                <div class="result-item">
+                    <h4>사용 편의성</h4>
+                    <div id="easyToUse-bars"></div>
+                </div>
+
+                <div class="result-item">
+                    <h4>가격 대비 가치</h4>
+                    <div id="pricing-bars"></div>
+                </div>
+
+                <div class="result-item">
+                    <h4>고객 지원</h4>
+                    <div id="support-bars"></div>
+                </div>
+
+                <div class="result-item">
+                    <h4>추천 의향</h4>
+                    <div id="recommend-bars"></div>
+                </div>
+
+                <div class="result-item">
+                    <h4>의견</h4>
+                    <div id="comments-list" class="comments-list"></div>
+                </div>
+
+                <button class="btn" onclick="loadResults()">새로고침</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab:${tab === 'survey' ? 'first' : 'last'}-child`).classList.add('active');
+            document.getElementById('survey-tab').classList.toggle('hidden', tab !== 'survey');
+            document.getElementById('results-tab').classList.toggle('hidden', tab !== 'results');
+            if (tab === 'results') loadResults();
+        }
+
+        document.getElementById('survey-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await fetch('/api/survey', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    document.getElementById('success-message').classList.remove('hidden');
+                    e.target.reset();
+                    setTimeout(() => {
+                        document.getElementById('success-message').classList.add('hidden');
+                    }, 3000);
+                }
+            } catch (err) {
+                alert('제출 중 오류가 발생했습니다.');
+            }
+        });
+
+        async function loadResults() {
+            try {
+                const res = await fetch('/api/results');
+                const data = await res.json();
+
+                document.getElementById('total-count').textContent = data.totalResponses;
+
+                renderBars('overall-bars', data.results.overall, ['1점', '2점', '3점', '4점', '5점']);
+                renderBars('easyToUse-bars', data.results.easyToUse, ['1점', '2점', '3점', '4점', '5점']);
+                renderBars('pricing-bars', data.results.pricing, ['1점', '2점', '3점', '4점', '5점']);
+                renderBars('support-bars', data.results.support, ['1점', '2점', '3점', '4점', '5점']);
+                renderBars('recommend-bars', data.results.recommend, { yes: '추천', maybe: '글쎄', no: '비추천' });
+
+                const commentsList = document.getElementById('comments-list');
+                if (data.results.comments.length === 0) {
+                    commentsList.innerHTML = '<p style="color:#999;text-align:center;">아직 의견이 없습니다.</p>';
+                } else {
+                    commentsList.innerHTML = data.results.comments.slice(-10).reverse().map(c => `
+                        <div class="comment-item">
+                            ${c.text}
+                            <div class="comment-date">${new Date(c.date).toLocaleString('ko-KR')}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('결과 로딩 실패:', err);
+            }
+        }
+
+        function renderBars(containerId, data, labels) {
+            const container = document.getElementById(containerId);
+            const total = Object.values(data).reduce((a, b) => a + b, 0) || 1;
+            const isObject = typeof labels === 'object' && !Array.isArray(labels);
+
+            container.innerHTML = Object.entries(data).map(([key, value]) => {
+                const label = isObject ? labels[key] : labels[parseInt(key) - 1];
+                const percent = Math.round((value / total) * 100);
+                return `
+                    <div class="bar-container">
+                        <div class="bar-label">${label}</div>
+                        <div class="bar-bg"><div class="bar-fill" style="width:${percent}%"></div></div>
+                        <div class="bar-value">${value}명</div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
